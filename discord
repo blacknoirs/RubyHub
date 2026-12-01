@@ -1,0 +1,228 @@
+-- discord.gg/eYyYCnEtvC
+
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local invite = "https://discord.gg/eYyYCnEtvC"
+
+local host = (gethui and gethui()) or game:GetService("CoreGui")
+if host:FindFirstChild("RubyHub") then
+	host.RubyHub:Destroy()
+end
+
+local black = Color3.fromRGB(10, 10, 10)
+local white = Color3.fromRGB(255, 255, 255)
+local grey = Color3.fromRGB(150, 150, 150)
+local panel = Color3.fromRGB(22, 22, 22)
+
+local function make(class, props, parent)
+	local obj = Instance.new(class)
+	for k, v in pairs(props) do
+		obj[k] = v
+	end
+	obj.Parent = parent
+	return obj
+end
+
+local function round(obj, r)
+	return make("UICorner", { CornerRadius = UDim.new(0, r) }, obj)
+end
+
+local function tween(obj, t, goal, style, dir)
+	local tw = TweenService:Create(obj, TweenInfo.new(t, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), goal)
+	tw:Play()
+	return tw
+end
+
+local gui = make("ScreenGui", {
+	Name = "RubyHub",
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, host)
+
+local main = make("Frame", {
+	Size = UDim2.fromOffset(340, 240),
+	Position = UDim2.fromScale(0.5, 0.5),
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	BackgroundColor3 = black,
+	BorderSizePixel = 0,
+}, gui)
+round(main, 12)
+make("UIStroke", { Color = white, Transparency = 0.75, Thickness = 1 }, main)
+local scale = make("UIScale", { Scale = 0.85 }, main)
+
+-- header
+local icon = make("Frame", {
+	Size = UDim2.fromOffset(46, 46),
+	Position = UDim2.fromOffset(20, 20),
+	BackgroundColor3 = white,
+	BorderSizePixel = 0,
+}, main)
+round(icon, 10)
+make("TextLabel", {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	Text = "R",
+	TextColor3 = black,
+	Font = Enum.Font.GothamBlack,
+	TextSize = 30,
+}, icon)
+
+make("TextLabel", {
+	Size = UDim2.fromOffset(180, 26),
+	Position = UDim2.fromOffset(78, 20),
+	BackgroundTransparency = 1,
+	Text = "Ruby Hub",
+	TextColor3 = white,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Font = Enum.Font.GothamBold,
+	TextSize = 22,
+}, main)
+
+make("TextLabel", {
+	Size = UDim2.fromOffset(180, 18),
+	Position = UDim2.fromOffset(78, 46),
+	BackgroundTransparency = 1,
+	Text = "free scripts",
+	TextColor3 = grey,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Font = Enum.Font.Gotham,
+	TextSize = 12,
+}, main)
+
+local close = make("TextButton", {
+	Size = UDim2.fromOffset(26, 26),
+	Position = UDim2.new(1, -36, 0, 12),
+	BackgroundTransparency = 1,
+	Text = "x",
+	TextColor3 = grey,
+	Font = Enum.Font.GothamMedium,
+	TextSize = 18,
+	AutoButtonColor = false,
+}, main)
+
+make("Frame", {
+	Size = UDim2.new(1, -40, 0, 1),
+	Position = UDim2.fromOffset(20, 82),
+	BackgroundColor3 = white,
+	BackgroundTransparency = 0.88,
+	BorderSizePixel = 0,
+}, main)
+
+-- body
+make("TextLabel", {
+	Size = UDim2.new(1, -40, 0, 38),
+	Position = UDim2.fromOffset(20, 92),
+	BackgroundTransparency = 1,
+	Text = "all of our scripts, updates and support live in the discord. join up to get everything.",
+	TextColor3 = grey,
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	Font = Enum.Font.Gotham,
+	TextSize = 13,
+}, main)
+
+local box = make("TextBox", {
+	Size = UDim2.new(1, -40, 0, 32),
+	Position = UDim2.fromOffset(20, 138),
+	BackgroundColor3 = panel,
+	BorderSizePixel = 0,
+	Text = invite,
+	TextColor3 = white,
+	ClearTextOnFocus = false,
+	TextEditable = false,
+	Font = Enum.Font.Code,
+	TextSize = 13,
+}, main)
+round(box, 8)
+
+local copy = make("TextButton", {
+	Size = UDim2.new(1, -40, 0, 38),
+	Position = UDim2.fromOffset(20, 182),
+	BackgroundColor3 = white,
+	BorderSizePixel = 0,
+	Text = "Copy Discord Link",
+	TextColor3 = black,
+	Font = Enum.Font.GothamBold,
+	TextSize = 14,
+	AutoButtonColor = false,
+}, main)
+round(copy, 8)
+local copyStroke = make("UIStroke", { Color = white, Thickness = 1 }, copy)
+
+-- behaviour shi
+local busy = false
+
+copy.MouseEnter:Connect(function()
+	if busy then return end
+	tween(copy, 0.15, { BackgroundColor3 = black, TextColor3 = white })
+end)
+
+copy.MouseLeave:Connect(function()
+	if busy then return end
+	tween(copy, 0.15, { BackgroundColor3 = white, TextColor3 = black })
+end)
+
+copy.MouseButton1Click:Connect(function()
+	if busy then return end
+	busy = true
+
+	local ok = false
+	if setclipboard then
+		ok = pcall(setclipboard, invite)
+	elseif toclipboard then
+		ok = pcall(toclipboard, invite)
+	end
+
+	if ok then
+		copy.Text = "Copied!"
+	else
+		copy.Text = "Select the link above"
+		box:CaptureFocus()
+	end
+
+	task.wait(1.6)
+	copy.Text = "Copy Discord Link"
+	busy = false
+	tween(copy, 0.15, { BackgroundColor3 = white, TextColor3 = black })
+end)
+
+close.MouseEnter:Connect(function()
+	tween(close, 0.15, { TextColor3 = white })
+end)
+close.MouseLeave:Connect(function()
+	tween(close, 0.15, { TextColor3 = grey })
+end)
+
+close.MouseButton1Click:Connect(function()
+	local tw = tween(scale, 0.2, { Scale = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+	tw.Completed:Wait()
+	gui:Destroy()
+end)
+
+-- dragging idk
+local dragging, dragStart, startPos
+
+main.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = main.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if not dragging then return end
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		local d = input.Position - dragStart
+		main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+	end
+end)
+
+tween(scale, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
